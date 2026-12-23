@@ -1,0 +1,11 @@
+{
+  "name": "telegraph-mission16-biz-commerce",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Telegraph Season II Part 2 Mission 16 (Business & Commerce) V2 Miners & Evaluation Suite",
+  "scripts": {
+    "test": "node --test test/verify.test.mjs",
+    "validate:yamls": "node test/validate_yamls.mjs"
+  }
+}

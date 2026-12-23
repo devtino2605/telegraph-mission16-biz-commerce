@@ -1,0 +1,22 @@
+{
+  "devtino-company-registry.yaml": {
+    "hash": "0x6bd0ac2bc91015b71378beaa63a60ac8f5ae41e71c4b5f809a3893f3154d8095",
+    "valid": true,
+    "status": 200
+  },
+  "devtino-fx-macro.yaml": {
+    "hash": "0x28afa66cdc7c26d72c1ac7749e330a225540638c42f1da7a57255d8d5e0834d2",
+    "valid": true,
+    "status": 200
+  },
+  "devtino-sec-filings.yaml": {
+    "hash": "0xc0c97532e63e891319e419b9c38ea146721e7ef5f598a7de96e8ee2b67cd631d",
+    "valid": true,
+    "status": 200
+  },
+  "devtino-trade-audit.yaml": {
+    "hash": "0x476795c3e6e213480956390e5b83db6d4f24bc3c7c4c0c7ea9f7e78bee58d7d3",
+    "valid": true,
+    "status": 200
+  }
+}

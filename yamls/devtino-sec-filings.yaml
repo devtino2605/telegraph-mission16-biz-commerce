@@ -1,0 +1,73 @@
+version: "1"
+kind: miner
+slug: devtino-sec-filings
+protocol: generic
+name: "Devtino Mission 16 SEC EDGAR Regulatory Filing & B2B Identity Oracle"
+description: >
+  Queries live SEC EDGAR full-text and entity filing indexes for 10-K, 10-Q, and 8-K disclosures, returning verified CIK identifiers, accession numbers, filing dates, and direct EDGAR provenance URLs for counterparty due diligence.
+base_url: "https://telegraph-v2-miners-trackb.hoaicoder0503.workers.dev"
+
+auth:
+  type: none
+
+rate_limit_per_sec: 10
+cache_ttl_sec: 60
+circuit_threshold: 6
+circuit_cooldown_seconds: 20
+
+endpoints:
+  - path: /sec-filings
+    external_path: /sec-filings
+    method: GET
+    description: "Live SEC EDGAR 10-K, 10-Q, and 8-K regulatory filing monitor and counterparty enrichment."
+    intents: [REGULATORY_FILING_MONITOR_GENERAL, B2B_IDENTITY_ENRICHMENT_GENERAL]
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Issuer name, ticker symbol, or material disclosure keyword."
+        optional:
+          - name: forms
+            type: string
+            intents: ["*"]
+            description: "Comma-separated SEC form filter (default: 10-K,10-Q,8-K)."
+
+intent_mapping:
+  REGULATORY_FILING_MONITOR_GENERAL:
+    endpoint: /sec-filings
+    input:
+      query: { from: query }
+    output:
+      answer: { path: answer }
+      total_matches: { path: total_matches }
+      sources: { path: "sources[]" }
+  B2B_IDENTITY_ENRICHMENT_GENERAL:
+    endpoint: /sec-filings
+    input:
+      query: { from: query }
+    output:
+      answer: { path: answer }
+      total_matches: { path: total_matches }
+      sources: { path: "sources[]" }
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - REGULATORY_FILING_MONITOR_GENERAL
+    - B2B_IDENTITY_ENRICHMENT_GENERAL
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+    confidence:
+      type: number

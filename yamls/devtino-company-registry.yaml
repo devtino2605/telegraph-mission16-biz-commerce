@@ -1,0 +1,70 @@
+version: "1"
+kind: miner
+slug: devtino-company-registry
+protocol: generic
+name: "Devtino Mission 16 Corporate Registry & LEI Vendor Verification Oracle"
+description: >
+  Verifies corporate entities and B2B suppliers against the live Global Legal Entity Identifier Foundation (GLEIF) registry, reconciling trading names against registered legal entities, checking ACTIVE vs INACTIVE entity status, jurisdiction, headquarters, and registration dates.
+base_url: "https://telegraph-v2-miners-trackb.hoaicoder0503.workers.dev"
+
+auth:
+  type: none
+
+rate_limit_per_sec: 15
+cache_ttl_sec: 60
+circuit_threshold: 6
+circuit_cooldown_seconds: 20
+
+endpoints:
+  - path: /company-registry
+    external_path: /company-registry
+    method: GET
+    description: "Live GLEIF LEI corporate registry lookup and supplier legal-entity verification."
+    intents: [CORPORATE_REGISTRY_LOOKUP_GENERAL, VENDOR_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "Company legal name, trading name, or 20-character LEI code."
+
+intent_mapping:
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: /company-registry
+    input:
+      query: { from: query }
+    output:
+      answer: { path: answer }
+      verified: { path: verified }
+      total_matches: { path: total_matches }
+      sources: { path: "sources[]" }
+  VENDOR_VERIFY_GENERAL:
+    endpoint: /company-registry
+    input:
+      query: { from: query }
+    output:
+      answer: { path: answer }
+      verified: { path: verified }
+      trading_name_differs_from_legal_name: { path: trading_name_differs_from_legal_name }
+      sources: { path: "sources[]" }
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - CORPORATE_REGISTRY_LOOKUP_GENERAL
+    - VENDOR_VERIFY_GENERAL
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+    confidence:
+      type: number

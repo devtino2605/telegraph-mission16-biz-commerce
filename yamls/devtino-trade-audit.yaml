@@ -1,0 +1,106 @@
+version: "1"
+kind: miner
+slug: devtino-trade-audit
+protocol: generic
+name: "Devtino Mission 16 Deterministic 3-Way Invoice, PO & SLA Audit Engine"
+description: >
+  Performs exact integer-cent 3-way reconciliation across Purchase Orders, Invoices, and General Ledger postings, detecting quantity over-billing, unit-price drift, tax-rate mismatches, invoice arithmetic errors, and capped late-delivery SLA liquidated damages.
+base_url: "https://telegraph-v2-miners-trackb.hoaicoder0503.workers.dev"
+
+auth:
+  type: none
+
+rate_limit_per_sec: 20
+cache_ttl_sec: 15
+circuit_threshold: 6
+circuit_cooldown_seconds: 20
+
+endpoints:
+  - path: /trade-audit
+    external_path: /trade-audit
+    method: GET
+    description: "Exact integer-cent 3-way PO, invoice, ledger, and SLA liquidated damages reconciliation."
+    intents: [INVOICE_LEDGER_RECONCILE_GENERAL, PURCHASE_ORDER_VERIFY_GENERAL, CONTRACT_OBLIGATION_AUDIT_GENERAL]
+    params:
+      query:
+        required:
+          - name: po_qty
+            type: integer
+            intents: ["*"]
+            description: "Contracted purchase order unit quantity."
+        optional:
+          - name: po_unit_price
+            type: number
+            intents: ["*"]
+            description: "Contracted unit price in quote currency."
+          - name: po_tax_pct
+            type: number
+            intents: ["*"]
+            description: "Contracted VAT/sales tax percentage."
+          - name: inv_qty
+            type: integer
+            intents: ["*"]
+            description: "Invoiced unit quantity."
+          - name: inv_unit_price
+            type: number
+            intents: ["*"]
+            description: "Invoiced unit price."
+          - name: inv_total
+            type: number
+            intents: ["*"]
+            description: "Invoice declared grand total."
+          - name: ledger_total
+            type: number
+            intents: ["*"]
+            description: "Posted general ledger amount."
+          - name: late_days
+            type: integer
+            intents: ["*"]
+            description: "Delivery delay in days for SLA liquidated damages calculation."
+
+intent_mapping:
+  INVOICE_LEDGER_RECONCILE_GENERAL:
+    endpoint: /trade-audit
+    input:
+      po_qty: { from: po_qty }
+    output:
+      answer: { path: answer }
+      verdict: { path: verdict }
+      approved_net_payable: { path: approved_net_payable }
+  PURCHASE_ORDER_VERIFY_GENERAL:
+    endpoint: /trade-audit
+    input:
+      po_qty: { from: po_qty }
+    output:
+      answer: { path: answer }
+      verdict: { path: verdict }
+      approved_net_payable: { path: approved_net_payable }
+  CONTRACT_OBLIGATION_AUDIT_GENERAL:
+    endpoint: /trade-audit
+    input:
+      po_qty: { from: po_qty }
+    output:
+      answer: { path: answer }
+      verdict: { path: verdict }
+      sla_penalty_credit: { path: sla_penalty_credit }
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - INVOICE_LEDGER_RECONCILE_GENERAL
+    - PURCHASE_ORDER_VERIFY_GENERAL
+    - CONTRACT_OBLIGATION_AUDIT_GENERAL
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+    confidence:
+      type: number

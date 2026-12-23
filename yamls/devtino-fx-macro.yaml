@@ -1,0 +1,72 @@
+version: "1"
+kind: miner
+slug: devtino-fx-macro
+protocol: generic
+name: "Devtino Mission 16 Live ECB FX & World Bank Macro Indicator Oracle"
+description: >
+  Provides live European Central Bank spot FX reference rates via Frankfurter with exact integer-cent invoice conversion, paired with World Bank macroeconomic indicators (CPI, GDP, trade balance) for cross-border procurement and treasury workflows.
+base_url: "https://telegraph-v2-miners-trackb.hoaicoder0503.workers.dev"
+
+auth:
+  type: none
+
+rate_limit_per_sec: 15
+cache_ttl_sec: 60
+circuit_threshold: 6
+circuit_cooldown_seconds: 20
+
+endpoints:
+  - path: /fx-macro
+    external_path: /fx-macro
+    method: GET
+    description: "Live ECB FX conversion and World Bank macro indicator lookup."
+    intents: [MACRO_ECONOMIC_INDICATOR_GENERAL]
+    params:
+      query:
+        required:
+          - name: from
+            type: string
+            intents: ["*"]
+            description: "3-letter ISO 4217 base currency code (e.g. USD, EUR, GBP)."
+        optional:
+          - name: to
+            type: string
+            intents: ["*"]
+            description: "3-letter ISO 4217 quote currency code (default: EUR)."
+          - name: amount
+            type: number
+            intents: ["*"]
+            description: "Invoice amount to convert (default: 1)."
+          - name: country
+            type: string
+            intents: ["*"]
+            description: "Optional 3-letter ISO country code for World Bank macro series (e.g. DEU, USA)."
+
+intent_mapping:
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: /fx-macro
+    input:
+      from: { from: from }
+    output:
+      answer: { path: answer }
+      sources: { path: "sources[]" }
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - MACRO_ECONOMIC_INDICATOR_GENERAL
+
+input_schema:
+  type: object
+  properties:
+    from:
+      type: string
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+    confidence:
+      type: number
